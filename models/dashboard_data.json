@@ -1,0 +1,51 @@
+{
+    "model_performance": {
+        "Accuracy": 0.942,
+        "Precision": 0.9513274336283186,
+        "Recall": 0.9839816933638444,
+        "F1 Score": 0.9673790776152981,
+        "ROC AUC": 0.968907776688097
+    },
+    "model_comparison": {
+        "Random Forest": 0.936,
+        "Gradient Boosting": 0.942,
+        "XGBoost": 0.944,
+        "Extra Trees": 0.934
+    },
+    "feature_importance": {
+        "backlogs_count": 0.41180368631908476,
+        "attendance_percentage": 0.07544793285568006,
+        "cumulative_gpa": 0.059183380378777115,
+        "internal_marks": 0.05880376009198925,
+        "project_score": 0.04377818626984882,
+        "assignment_average": 0.04352954075547665,
+        "mock_test_average": 0.043068114873647055,
+        "lab_performance_score": 0.04110408175325501,
+        "study_hours_per_week": 0.039456179434377264,
+        "practical_attendance_percentage": 0.03870646305642728,
+        "previous_semester_gpa": 0.03592672109441185,
+        "quiz_average": 0.03378253644303986,
+        "class_participation_score": 0.032655838292027076,
+        "LMS_login_frequency": 0.032409120558398175,
+        "extracurricular_involvement_level": 0.01034445782355972
+    },
+    "confusion_matrix": [
+        [
+            41,
+            22
+        ],
+        [
+            7,
+            430
+        ]
+    ],
+    "stats": {
+        "total_students": 2500,
+        "pass_rate": 87.36,
+        "risk_dist": {
+            "High": 137,
+            "Medium": 1255,
+            "Low": 1108
+        }
+    }
+}

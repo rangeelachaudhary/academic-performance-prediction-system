@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login – Academic Intelligence System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* ── Login Page Layout ── */
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated background blobs */
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.18;
+            animation: float 8s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        body::before {
+            width: 400px;
+            height: 400px;
+            background: #3b82f6;
+            top: -100px;
+            left: -100px;
+        }
+
+        body::after {
+            width: 350px;
+            height: 350px;
+            background: #6366f1;
+            bottom: -80px;
+            right: -80px;
+            animation-delay: -4s;
+        }
+
+        @keyframes float {
+            from {
+                transform: translate(0, 0) scale(1);
+            }
+
+            to {
+                transform: translate(40px, 30px) scale(1.1);
+            }
+        }
+
+        /* Login card */
+        .login-wrap {
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-logo .icon-ring {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            margin: 0 auto 1rem;
+            box-shadow: 0 0 0 12px rgba(59, 130, 246, 0.15);
+            animation: pulse-ring 2.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-ring {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 12px rgba(59, 130, 246, 0.15);
+            }
+
+            50% {
+                box-shadow: 0 0 0 20px rgba(59, 130, 246, 0.05);
+            }
+        }
+
+        .login-logo h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff;
+            margin: 0;
+            letter-spacing: -0.5px;
+        }
+
+        .login-logo p {
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 0.88rem;
+            margin: 0.4rem 0 0;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            padding: 2.5rem 2.8rem;
+            box-shadow: 0 32px 64px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Role selector tabs */
+        .role-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 0.4rem;
+        }
+
+        .role-tab {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.5);
+            transition: all 0.25s ease;
+            border: none;
+            background: transparent;
+            user-select: none;
+        }
+
+        .role-tab input[type="radio"] {
+            display: none;
+        }
+
+        .role-tab.active {
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .role-tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Form fields */
+        .lf-group {
+            margin-bottom: 1.4rem;
+        }
+
+        .lf-group label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.55);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 0.6rem;
+        }
+
+        .lf-input-wrap {
+            position: relative;
+        }
+
+        .lf-input-wrap .icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+            opacity: 0.5;
+        }
+
+        .lf-input-wrap input {
+            width: 100%;
+            padding: 0.85rem 1rem 0.85rem 2.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.07);
+            color: #fff;
+            font-size: 0.95rem;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.3s;
+            box-sizing: border-box;
+        }
+
+        .lf-input-wrap input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .lf-input-wrap input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+        }
+
+        /* Submit button */
+        .btn-login {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            color: #fff;
+            font-weight: 800;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.35);
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: 0.3px;
+            margin-top: 0.5rem;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.45);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        /* Flash messages */
+        .flash-msg {
+            border-radius: 10px;
+            padding: 0.8rem 1.2rem;
+            margin-bottom: 1.4rem;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .flash-danger {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        .flash-success {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #6ee7b7;
+        }
+
+        .flash-info {
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #93c5fd;
+        }
+
+        .flash-warning {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: #fcd34d;
+        }
+
+
+        /* Signup link */
+        .signup-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.88rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .signup-link a {
+            color: #60a5fa;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-wrap">
+
+        <!-- Logo -->
+        <div class="login-logo">
+            <div class="icon-ring">🎓</div>
+            <h1>Academic Intelligence System</h1>
+            <p>Ensemble Learning · Performance Prediction Platform</p>
+        </div>
+
+        <!-- Card -->
+        <div class="login-card">
+
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for cat, msg in messages %}
+            <div class="flash-msg flash-{{ cat }}">{{ msg }}</div>
+            {% endfor %}{% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('login') }}" method="POST" id="loginForm">
+
+                <!-- Role selector -->
+                <div class="role-tabs">
+                    <label class="role-tab active" id="tab-admin" for="role-admin">
+                        <input type="radio" name="role" id="role-admin" value="admin" checked>
+                        🛡️ Admin
+                    </label>
+                    <label class="role-tab" id="tab-student" for="role-student">
+                        <input type="radio" name="role" id="role-student" value="student">
+                        🎓 Student
+                    </label>
+                </div>
+
+                <!-- Username -->
+                <div class="lf-group">
+                    <label for="username">Institutional ID / Username</label>
+                    <div class="lf-input-wrap">
+                        <span class="icon">👤</span>
+                        <input type="text" name="username" id="username" required placeholder="Enter your username"
+                            autocomplete="username">
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="lf-group">
+                    <label for="password">Security Passcode</label>
+                    <div class="lf-input-wrap">
+                        <span class="icon">🔑</span>
+                        <input type="password" name="password" id="password" required placeholder="Enter your password"
+                            autocomplete="current-password">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login" id="loginBtn">
+                    🔓 &nbsp;Authenticate &amp; Proceed
+                </button>
+            </form>
+
+
+            <div class="signup-link">
+                New user? <a href="{{ url_for('signup') }}">Create Institutional Account</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Role tab switching
+        document.querySelectorAll('.role-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                updateLoginBtn();
+            });
+        });
+
+        function getSelectedRole() {
+            return document.querySelector('input[name="role"]:checked').value;
+        }
+
+        function updateLoginBtn() {
+            const role = getSelectedRole();
+            const btn = document.getElementById('loginBtn');
+            btn.textContent = `🔓  Authenticate as ${role.charAt(0).toUpperCase() + role.slice(1)}`;
+        }
+
+
+        updateLoginBtn();
+    </script>
+</body>
+
+</html>

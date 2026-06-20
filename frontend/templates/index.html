@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+
+{% block title %}Student Performance Predictor – Academic Intelligence System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-page-header {
+        background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 60%, #60a5fa 100%);
+        border-radius: 20px;
+        padding: 2rem 2.5rem;
+        color: white;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 32px rgba(59, 130, 246, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .form-page-header .header-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        flex-shrink: 0;
+    }
+
+    .form-page-header h2 {
+        font-size: 1.5rem;
+        font-weight: 900;
+        margin: 0 0 0.3rem;
+        letter-spacing: -0.3px;
+    }
+
+    .form-page-header p {
+        margin: 0;
+        opacity: 0.75;
+        font-size: 0.88rem;
+    }
+
+    .form-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem 2.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        border: 1.5px solid #f1f5f9;
+        transition: box-shadow 0.2s;
+    }
+
+    .form-card:hover {
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.09);
+    }
+
+    .section-divider {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.4rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #eff6ff;
+    }
+
+    .section-icon {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, #eff6ff, #dbeafe);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .section-title {
+        font-size: 0.82rem;
+        font-weight: 800;
+        color: #1d4ed8;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+    }
+
+    .section-sub {
+        font-size: 0.75rem;
+        color: #94a3b8;
+        margin-top: 0.1rem;
+    }
+
+    /* Enhanced form group */
+    .fgroup {
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .fgroup label {
+        font-weight: 700;
+        font-size: 0.77rem;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 0.5rem;
+    }
+
+    .fgroup input,
+    .fgroup select {
+        padding: 0.88rem 1rem;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        font-family: 'Outfit', sans-serif;
+        color: #1e293b;
+        background: #fafbfd;
+        transition: all 0.2s;
+    }
+
+    .fgroup input:focus,
+    .fgroup select:focus {
+        border-color: #3b82f6;
+        background: #fff;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    }
+
+    .fgroup input:valid:not(:placeholder-shown) {
+        border-color: #bbf7d0;
+        background: #f0fdf4;
+    }
+
+    .fgroup input:invalid:not(:placeholder-shown) {
+        border-color: #fecaca;
+    }
+
+    .range-tag {
+        font-size: 0.68rem;
+        color: #94a3b8;
+        font-weight: 600;
+        margin-top: 0.35rem;
+    }
+
+    /* Submit zone */
+    .submit-zone {
+        background: linear-gradient(135deg, #f8faff, #eff6ff);
+        border: 2px dashed #bfdbfe;
+        border-radius: 16px;
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .submit-zone p {
+        color: #64748b;
+        font-size: 0.85rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .btn-submit {
+        padding: 1.1rem 3rem;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #3b82f6, #6366f1);
+        color: white;
+        font-weight: 800;
+        font-size: 1.05rem;
+        border: none;
+        cursor: pointer;
+        font-family: 'Outfit', sans-serif;
+        transition: all 0.25s;
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35);
+        letter-spacing: 0.2px;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px rgba(59, 130, 246, 0.45);
+    }
+
+    .btn-submit:active {
+        transform: translateY(0);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+
+    <!-- ── Page Header ── -->
+    <div class="form-page-header">
+        <div class="header-icon">📝</div>
+        <div>
+            <h2>Student Performance Prediction Form</h2>
+            <p>Enter the student's academic and engagement metrics below to predict final results and academic risk
+                level using our Ensemble AI model.</p>
+        </div>
+    </div>
+
+    <form action="{{ url_for('predict') }}" method="POST" id="predictionForm" novalidate>
+
+        <!-- ── Section 1: Core Academic Metrics ── -->
+        <div class="form-card">
+            <div class="section-divider">
+                <div class="section-icon">📚</div>
+                <div>
+                    <div class="section-title">Core Academic Metrics</div>
+                    <div class="section-sub">Marks, GPA and examination performance indicators</div>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="fgroup">
+                    <label for="attendance_percentage">Attendance (%)</label>
+                    <input type="number" step="0.1" name="attendance_percentage" id="attendance_percentage" min="0"
+                        max="100" required placeholder="e.g. 85.5">
+                    <span class="range-tag">⚡ Range: 0 – 100 | Critical threshold: 50%</span>
+                </div>
+
+                <div class="fgroup">
+                    <label for="internal_marks">Internal Marks</label>
+                    <input type="number" step="0.1" name="internal_marks" id="internal_marks" min="0" max="50" required
+                        placeholder="e.g. 42.0">
+                    <span class="range-tag">📌 Range: 0 – 50</span>
+                </div>
+
+                <div class="fgroup">
+                    <label for="assignment_average">Assignment Average</label>
+                    <input type="number" step="0.1" name="assignment_average" id="assignment_average" min="0" max="100"
+                        required placeholder="e.g. 88.0">
+                    <span class="range-tag">📌 Range: 0 – 100</span>
+                </div>
+
+                <div class="fgroup">
+                    <label for="quiz_average">Quiz Average</label>
+                    <input type="number" step="0.1" name="quiz_average" id="quiz_average" min="0" max="50" required
+                        placeholder="e.g. 35.5">
+                    <span class="range-tag">📌 Range: 0 – 50</span>
+                </div>
+
+                <div class="fgroup">
+                    <label for="lab_performance_score">Lab Performance Score</label>
+                    <input type="number" step="0.1" name="lab_performance_score" id="lab_performance_score" min="0"
+                        max="100" required placeholder="e.g. 90.0">
+                    <span class="range-tag">📌 Range: 0 – 100</span>
+                </div>
+
+                <div class="fgroup">
+                    <label for="project_score">Project Score</label>
+                    <input type="number" step="0.1" name="project_score" id="project_score" min="0" max="100" required
+                        placeholder="e.g. 85.0">
+                    <span class="range-tag">📌 Range: 0 – 100</span>
+                </div>
+
+                <div class="fgroup">
+                    <label for="previous_semester_gpa">Previous Semester GPA</label>
+                    <input type="number" step="0.01" name="previous_semester_gpa" id="previous_semester_gpa" min="0"
+                        max="10" required placeholder="e.g. 7.50">
+                    <span class="range-tag">🎯 Range: 0.0 – 10.0</span>
+                </div>
+
+                <div class="fgroup">
+                    <label for="cumulative_gpa">Cumulative GPA</label>
+                    <input type="number" step="0.01" name="cumulative_gpa" id="cumulative_gpa" min="0" max="10" required
+                        placeholder="e.g. 7.85">
+                    <span class="range-tag">🎯 Range: 0.0 – 10.0 | Threshold: 7.0 (Low Risk)</span>
+                </div>
+
+                <div class="fgroup">
+                    <label for="backlogs_count">Active Backlogs Count</label>
+                    <input type="number" name="backlogs_count" id="backlogs_count" min="0" max="10" required
+                        placeholder="e.g. 0">
+                    <span class="range-tag">⚠️ Range: 0 – 10 | ≥3 backlogs = High Risk</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Section 2: Engagement & Activity ── -->
+        <div class="form-card">
+            <div class="section-divider">
+                <div class="section-icon">💡</div>
+                <div>
+                    <div class="section-title">Engagement &amp; Activity Metrics</div>
+                    <div class="section-sub">Study habits, LMS usage and participation indicators</div>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="fgroup">
+                    <label for="study_hours_per_week">Study Hours per Week</label>
+                    <input type="number" step="0.5" name="study_hours_per_week" id="study_hours_per_week" min="0"
+                        max="60" required placeholder="e.g. 25.0">
+                    <span class="range-tag">📌 Range: 0 – 60 hours</span>
+                </div>
+
+                <div class="fgroup">
+                    <label for="LMS_login_frequency">LMS Login Frequency</label>
+                    <input type="number" name="LMS_login_frequency" id="LMS_login_frequency" min="0" max="100" required
+                        placeholder="e.g. 45">
+                    <span class="range-tag">📌 Range: 0 – 100 logins/month</span>
+                </div>
+
+                <div class="fgroup">
+                    <label for="class_participation_score">Class Participation Score</label>
+                    <input type="number" step="0.1" name="class_participation_score" id="class_participation_score"
+                        min="0" max="10" required placeholder="e.g. 8.5">
+                    <span class="range-tag">📌 Range: 0 – 10</span>
+                </div>
+
+                <div class="fgroup">
+                    <label for="mock_test_average">Mock Test Average</label>
+                    <input type="number" step="0.1" name="mock_test_average" id="mock_test_average" min="0" max="100"
+                        required placeholder="e.g. 72.0">
+                    <span class="range-tag">📌 Range: 0 – 100</span>
+                </div>
+
+                <div class="fgroup">
+                    <label for="practical_attendance_percentage">Practical Attendance (%)</label>
+                    <input type="number" step="0.1" name="practical_attendance_percentage"
+                        id="practical_attendance_percentage" min="0" max="100" required placeholder="e.g. 92.5">
+                    <span class="range-tag">📌 Range: 0 – 100%</span>
+                </div>
+
+                <div class="fgroup">
+                    <label for="extracurricular_involvement_level">Extracurricular Level</label>
+                    <select name="extracurricular_involvement_level" id="extracurricular_involvement_level" required>
+                        <option value="" disabled selected>Select level…</option>
+                        <option value="Low">Low – Minimal involvement</option>
+                        <option value="Medium">Medium – Regular participation</option>
+                        <option value="High">High – Active leadership</option>
+                    </select>
+                    <span class="range-tag">📌 Low / Medium / High</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Submit ── -->
+        <div class="submit-zone">
+            <p>🤖 Our Stacked Ensemble Model (Random Forest + Gradient Boosting + XGBoost + Extra Trees) will analyze
+                all metrics and provide an intelligent academic prediction.</p>
+            <button type="submit" class="btn-submit" id="submit-predict-btn">
+                🔮 Analyze &amp; Predict Academic Performance
+            </button>
+        </div>
+
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Client-side validation feedback
+    const form = document.getElementById('predictionForm');
+    form.addEventListener('submit', function (e) {
+        const inputs = form.querySelectorAll('input[required], select[required]');
+        let valid = true;
+        inputs.forEach(inp => {
+            if (!inp.value || (inp.type === 'number' && (inp.value < +inp.min || inp.value > +inp.max))) {
+                inp.style.borderColor = '#ef4444';
+                inp.style.boxShadow = '0 0 0 4px rgba(239,68,68,0.1)';
+                valid = false;
+            }
+        });
+        if (!valid) {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            alert('⚠️ Please fill all fields with valid values within the specified ranges.');
+        } else {
+            const btn = document.getElementById('submit-predict-btn');
+            btn.textContent = '⏳ Analyzing… Please wait';
+            btn.disabled = true;
+        }
+    });
+
+    // Live validation on each input
+    document.querySelectorAll('.fgroup input').forEach(inp => {
+        inp.addEventListener('input', function () {
+            this.style.borderColor = '';
+            this.style.boxShadow = '';
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up – Academic Intelligence System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-wrap {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 75vh;
+        padding: 2rem 0;
+    }
+
+    .auth-card {
+        max-width: 480px;
+        width: 100%;
+        background: white;
+        border-radius: 24px;
+        padding: 2.8rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        border-top: 5px solid #3b82f6;
+        animation: fadeUp 0.5s ease-out both;
+    }
+
+    @keyframes fadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .auth-logo {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .auth-logo .icon {
+        font-size: 3rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .auth-logo h2 {
+        font-size: 1.6rem;
+        font-weight: 900;
+        color: #0f172a;
+        margin: 0;
+        letter-spacing: -0.3px;
+    }
+
+    .auth-logo p {
+        color: #64748b;
+        font-size: 0.88rem;
+        margin: 0.4rem 0 0;
+        font-weight: 500;
+    }
+
+    .role-select-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .role-select-group label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        display: block;
+        margin-bottom: 0.75rem;
+    }
+
+    .role-options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+    }
+
+    .role-option {
+        position: relative;
+    }
+
+    .role-option input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .role-option-label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: #f8fafc;
+        font-weight: 700;
+        font-size: 0.88rem;
+        color: #475569;
+    }
+
+    .role-option-label .role-emoji {
+        font-size: 1.4rem;
+    }
+
+    .role-option input:checked+.role-option-label {
+        border-color: #3b82f6;
+        background: #eff6ff;
+        color: #1d4ed8;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+    }
+
+    .role-option-label:hover {
+        border-color: #93c5fd;
+        background: #f0f9ff;
+    }
+
+    .af-group {
+        margin-bottom: 1.4rem;
+    }
+
+    .af-group label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 0.5rem;
+    }
+
+    .af-group input {
+        width: 100%;
+        padding: 0.9rem 1rem;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        font-family: 'Outfit', sans-serif;
+        color: #1e293b;
+        background: #fafbfd;
+        transition: all 0.2s;
+        box-sizing: border-box;
+    }
+
+    .af-group input:focus {
+        border-color: #3b82f6;
+        background: #fff;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    }
+
+    .btn-register {
+        width: 100%;
+        padding: 1rem;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #3b82f6, #6366f1);
+        color: white;
+        font-size: 1rem;
+        font-weight: 800;
+        font-family: 'Outfit', sans-serif;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+        transition: all 0.25s;
+        margin-top: 0.5rem;
+    }
+
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(59, 130, 246, 0.45);
+    }
+
+    .login-link {
+        text-align: center;
+        margin-top: 1.8rem;
+        padding-top: 1.4rem;
+        border-top: 1px solid #f1f5f9;
+        font-size: 0.88rem;
+        color: #64748b;
+    }
+
+    .login-link a {
+        color: #3b82f6;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .login-link a:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <div class="icon">🧑‍🎓</div>
+            <h2>Institutional Registration</h2>
+            <p>Join the AI-powered academic performance network</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat, msg in messages %}
+        <div class="flash flash-{{ cat }}" style="margin-bottom:1rem;">{{ msg }}</div>
+        {% endfor %}{% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('signup') }}" method="POST" id="signupForm">
+
+            <!-- Role Selection -->
+            <div class="role-select-group">
+                <label>Select Your Role</label>
+                <div class="role-options">
+                    <div class="role-option">
+                        <input type="radio" name="role" id="role-admin" value="admin">
+                        <label class="role-option-label" for="role-admin">
+                            <span class="role-emoji">🛡️</span>
+                            Admin
+                        </label>
+                    </div>
+                    <div class="role-option">
+                        <input type="radio" name="role" id="role-student" value="student" checked>
+                        <label class="role-option-label" for="role-student">
+                            <span class="role-emoji">🎓</span>
+                            Student
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="af-group">
+                <label for="username">Username / Institutional ID</label>
+                <input type="text" name="username" id="username" required placeholder="Choose a unique username"
+                    autocomplete="username">
+            </div>
+
+            <div class="af-group">
+                <label for="password">Security Passcode</label>
+                <input type="password" name="password" id="password" required
+                    placeholder="Create a strong password (min 6 chars)" minlength="6" autocomplete="new-password">
+            </div>
+
+            <button type="submit" class="btn-register" id="register-btn">
+                ✅ &nbsp;Register &amp; Join System
+            </button>
+        </form>
+
+        <div class="login-link">
+            Already registered? <a href="{{ url_for('login') }}">Login to your account</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Intelligent Academic Performance Prediction System using Ensemble Learning">
+    <title>{% block title %}Academic Intelligence System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <!-- ═══ NAVBAR ═══════════════════════════════════════════════════════════ -->
+    <nav class="navbar" role="navigation" aria-label="Main Navigation">
+        <a href="{{ url_for('home') }}" class="navbar-brand" aria-label="Home">
+            <span class="brand-icon">🎓</span>
+            <span class="brand-text">AcadIntelligence</span>
+            <span class="brand-badge">AI</span>
+        </a>
+
+        <div class="nav-center-links">
+            {% if current_user.is_authenticated %}
+            {% if current_user.role == 'student' %}
+            <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}nav-active{% endif %}">
+                📝 Predict
+            </a>
+            {% endif %}
+            {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('dashboard') }}"
+                class="nav-link {% if request.endpoint == 'dashboard' %}nav-active{% endif %}">
+                📊 Dashboard
+            </a>
+            {% endif %}
+            {% endif %}
+        </div>
+
+        <div class="nav-right">
+            {% if current_user.is_authenticated %}
+            <div class="user-pill">
+                <span class="user-avatar">{{ current_user.username[0].upper() }}</span>
+                <span class="user-name">{{ current_user.username }}</span>
+                <span class="user-role-badge role-{{ current_user.role }}">
+                    {% if current_user.role == 'admin' %}🛡️ Admin{% else %}🎓 Student{% endif %}
+                </span>
+            </div>
+            <a href="{{ url_for('logout') }}" class="btn-logout" id="logout-btn" title="Logout">
+                ⏻ Logout
+            </a>
+            {% else %}
+            <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+            <a href="{{ url_for('signup') }}" class="btn-nav-signup">Sign Up</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- ═══ FLASH MESSAGES ═══════════════════════════════════════════════════ -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}" role="alert">
+            <span>{% if category == 'danger' %}❌{% elif category == 'success' %}✅{% elif category == 'warning' %}⚠️{%
+                else %}ℹ️{% endif %}</span>
+            {{ message }}
+            <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- ═══ MAIN CONTENT ═════════════════════════════════════════════════════ -->
+    <main class="container" role="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ═══ FOOTER ═══════════════════════════════════════════════════════════ -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span style="font-size:1.5rem;">🎓</span>
+                <div>
+                    <div class="footer-title">Academic Intelligence System</div>
+                    <div class="footer-sub">Ensemble Learning · Stacked Classifier · XGBoost</div>
+                </div>
+            </div>
+            <div class="footer-info">
+                <p>🏛️ University-Level Institutional Platform &nbsp;|&nbsp; Full-Stack Flask Application</p>
+                <p>© 2026 Intelligent Academic Performance Prediction System. All Rights Reserved.</p>
+            </div>
+            <div class="footer-tech">
+                <span class="tech-badge">Flask</span>
+                <span class="tech-badge">XGBoost</span>
+                <span class="tech-badge">Chart.js</span>
+                <span class="tech-badge">Bootstrap Grid</span>
+            </div>
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+
+    <script>
+        // Auto-dismiss flashes after 5s
+        setTimeout(() => {
+            document.querySelectorAll('.flash').forEach(el => {
+                el.style.transition = 'opacity 0.5s';
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 500);
+            });
+        }, 5000);
+    </script>
+</body>
+
+</html>

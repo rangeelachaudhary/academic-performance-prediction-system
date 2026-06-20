@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+ENV/
+
+# Databases
+instance/
+*.db
+
+# Models (Keep small models, but ignore if you want to retrain)
+# models/stacked_model.pkl
+# models/scaler.pkl
+
+# Logs
+error_log.txt
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Developer tools
+.vscode/
+.idea/
+debug_predict.py
+fix_result_html.py
+legacy/

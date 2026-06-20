@@ -1,0 +1,582 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Result – Academic Intelligence System{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Result Page Specific Styles ── */
+    .result-hero-card {
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #1d4ed8 100%);
+        border-radius: 24px;
+        padding: 2.5rem 3rem;
+        margin-bottom: 2rem;
+        color: white;
+        box-shadow: 0 20px 48px rgba(15, 23, 42, 0.35);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .result-hero-card::before {
+        content: '';
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.04);
+        top: -80px;
+        right: -60px;
+        pointer-events: none;
+    }
+
+    .result-hero-card::after {
+        content: '';
+        position: absolute;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.03);
+        bottom: -50px;
+        left: 40px;
+        pointer-events: none;
+    }
+
+    .result-grid {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 3rem;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+    }
+
+    @media (max-width: 700px) {
+        .result-grid {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            text-align: center;
+        }
+
+        .result-meta-list {
+            justify-content: center;
+        }
+    }
+
+    .result-meta-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .result-meta-item .label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: rgba(255, 255, 255, 0.5);
+        margin-bottom: 0.3rem;
+    }
+
+    .result-outcome {
+        font-size: 3.5rem;
+        font-weight: 900;
+        letter-spacing: -2px;
+        line-height: 1;
+    }
+
+    .result-outcome.pass {
+        color: #4ade80;
+        text-shadow: 0 0 30px rgba(74, 222, 128, 0.4);
+    }
+
+    .result-outcome.fail {
+        color: #fb7185;
+        text-shadow: 0 0 30px rgba(251, 113, 133, 0.4);
+    }
+
+    .result-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1.2rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+    }
+
+    .result-badge.high {
+        background: rgba(239, 68, 68, 0.25);
+        color: #fca5a5;
+        border: 1.5px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .result-badge.medium {
+        background: rgba(245, 158, 11, 0.2);
+        color: #fde68a;
+        border: 1.5px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .result-badge.low {
+        background: rgba(16, 185, 129, 0.2);
+        color: #6ee7b7;
+        border: 1.5px solid rgba(16, 185, 129, 0.35);
+    }
+
+    /* Gauge */
+    .gauge-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .gauge-label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.5);
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-top: 0.5rem;
+    }
+
+    /* Confidence strip */
+    .confidence-strip {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .conf-label-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.55);
+        font-weight: 600;
+    }
+
+    .conf-track {
+        height: 10px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        overflow: hidden;
+        width: 240px;
+    }
+
+    .conf-fill {
+        height: 100%;
+        border-radius: 10px;
+        transition: width 1.8s cubic-bezier(.22, 1, .36, 1);
+        background: linear-gradient(90deg, #3b82f6, #6366f1);
+    }
+
+    /* Summary info cards */
+    .info-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .info-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.6rem;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        border-top: 4px solid transparent;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .info-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .info-card.blue {
+        border-top-color: #3b82f6;
+    }
+
+    .info-card.green {
+        border-top-color: #10b981;
+    }
+
+    .info-card.orange {
+        border-top-color: #f59e0b;
+    }
+
+    .info-card.red {
+        border-top-color: #ef4444;
+    }
+
+    .info-card h4 {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #64748b;
+        margin-bottom: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    /* Plan sections */
+    .plan-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.2rem;
+    }
+
+    .plan-item {
+        background: #f8faff;
+        border: 1.5px solid #e2eeff;
+        border-radius: 14px;
+        padding: 1.4rem;
+    }
+
+    .plan-item h4 {
+        color: #2563eb;
+        font-size: 0.88rem;
+        font-weight: 800;
+        padding-left: 0.75rem;
+        border-left: 3px solid #3b82f6;
+        margin-bottom: 0.8rem;
+        line-height: 1.3;
+    }
+
+    .plan-item ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .plan-item li {
+        font-size: 0.87rem;
+        padding: 0.35rem 0;
+        display: flex;
+        gap: 0.5rem;
+        align-items: flex-start;
+        color: #334155;
+        border-bottom: 1px solid #edf1ff;
+    }
+
+    .plan-item li:last-child {
+        border-bottom: none;
+    }
+
+    .plan-item li::before {
+        content: '✓';
+        color: #10b981;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    /* Intervention */
+    .intervention-card {
+        background: linear-gradient(135deg, #fff5f5, #fff);
+        border: 2px solid #fecaca;
+        border-radius: 20px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .intervention-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.2rem;
+    }
+
+    .intervention-item {
+        background: white;
+        border-radius: 12px;
+        padding: 1.2rem;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.06);
+    }
+
+    .int-priority {
+        display: inline-block;
+        font-size: 0.65rem;
+        font-weight: 900;
+        letter-spacing: 0.5px;
+        padding: 3px 8px;
+        border-radius: 4px;
+        color: white;
+        margin-bottom: 0.6rem;
+    }
+
+    .int-priority.CRITICAL {
+        background: #0f172a;
+    }
+
+    .int-priority.URGENT {
+        background: #ef4444;
+    }
+
+    .int-priority.WARNING {
+        background: #f59e0b;
+    }
+
+    /* Feedback */
+    .feedback-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+    }
+
+    .feedback-item {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+        padding: 1rem 1.2rem;
+        background: #f0f9ff;
+        border-radius: 12px;
+        border-left: 4px solid #3b82f6;
+        font-size: 0.9rem;
+        color: #1e293b;
+    }
+
+    .feedback-item::before {
+        content: '💡';
+        flex-shrink: 0;
+        font-size: 1rem;
+    }
+
+    /* Input summary */
+    .input-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 0.75rem;
+    }
+
+    .input-summary-item {
+        padding: 0.75rem 1rem;
+        background: #f8fafc;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .input-summary-item .isi-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.25rem;
+    }
+
+    .input-summary-item .isi-val {
+        font-size: 1rem;
+        font-weight: 800;
+        color: #1e293b;
+    }
+
+    .action-row {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+
+    <!-- ── Hero Result Card ── -->
+    <div class="result-hero-card">
+        <div class="result-grid">
+
+            <!-- SVG Gauge -->
+            <div class="gauge-container">
+                <svg id="gaugesvg" width="200" height="120" viewBox="0 0 200 120" class="gauge-svg">
+                    <!-- Track arc -->
+                    <path id="gaugeTrack" d="M 20,110 A 80,80 0 0 1 180,110" fill="none" stroke="rgba(255,255,255,0.12)"
+                        stroke-width="16" stroke-linecap="round" />
+                    <!-- Fill arc -->
+                    <path id="gaugeFill" d="M 20,110 A 80,80 0 0 1 180,110" fill="none" stroke="url(#gaugeGrad)"
+                        stroke-width="16" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"
+                        style="transition: stroke-dashoffset 1.8s cubic-bezier(.22,1,.36,1)" />
+                    <!-- Gradient def -->
+                    <defs>
+                        <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#3b82f6" />
+                            <stop offset="50%" stop-color="#6366f1" />
+                            <stop offset="100%" stop-color="#10b981" />
+                        </linearGradient>
+                    </defs>
+                    <!-- Centre text -->
+                    <text x="100" y="95" text-anchor="middle" font-family="Outfit, sans-serif" font-size="28"
+                        font-weight="900" fill="#ffffff" id="gaugeText">0%</text>
+                    <text x="100" y="115" text-anchor="middle" font-family="Outfit, sans-serif" font-size="10"
+                        font-weight="600" fill="rgba(255,255,255,0.45)">
+                        Pass Probability
+                    </text>
+                </svg>
+            </div>
+
+            <!-- Meta info -->
+            <div class="result-meta-list">
+                <div class="result-meta-item">
+                    <div class="label">Final Outcome</div>
+                    <div class="result-outcome {{ 'pass' if pred.result == 'Pass' else 'fail' }}">
+                        {{ '🎉 Pass' if pred.result == 'Pass' else '⚠️ Fail' }}
+                    </div>
+                </div>
+
+                <div class="result-meta-item">
+                    <div class="label">Risk Level</div>
+                    <div class="result-badge {{ pred.risk|lower }}">
+                        {% if pred.risk == 'High' %}🔴
+                        {% elif pred.risk == 'Medium' %}🟡
+                        {% else %}🟢{% endif %}
+                        {{ pred.risk }} Risk
+                    </div>
+                </div>
+
+                <div class="result-meta-item">
+                    <div class="label">Model Confidence</div>
+                    <div class="confidence-strip">
+                        <div class="conf-label-row">
+                            <span>{{ pred.confidence }}%</span>
+                            <span>High confidence</span>
+                        </div>
+                        <div class="conf-track">
+                            <div class="conf-fill" id="confBar" style="width:0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Score Overview Cards ── -->
+    <div class="info-row">
+        <div class="info-card blue">
+            <h4>📊 Pass Probability</h4>
+            <div style="font-size:2.5rem;font-weight:900;color:#2563eb;">{{ pred.pass_prob }}%</div>
+            <div style="font-size:0.8rem;color:#94a3b8;margin-top:0.4rem;">Likelihood of passing this semester</div>
+        </div>
+        <div class="info-card {% if pred.result == 'Pass' %}green{% else %}red{% endif %}">
+            <h4>🏁 Final Result</h4>
+            <div
+                style="font-size:2.5rem;font-weight:900;color:{% if pred.result == 'Pass' %}#059669{% else %}#dc2626{% endif %};">
+                {{ pred.result }}
+            </div>
+            <div style="font-size:0.8rem;color:#94a3b8;margin-top:0.4rem;">Ensemble stacked model prediction</div>
+        </div>
+        <div class="info-card orange">
+            <h4>⚠️ Risk Assessment</h4>
+            <div
+                style="font-size:2.5rem;font-weight:900;color:{% if pred.risk == 'High' %}#dc2626{% elif pred.risk == 'Medium' %}#d97706{% else %}#059669{% endif %};">
+                {{ pred.risk }}
+            </div>
+            <div style="font-size:0.8rem;color:#94a3b8;margin-top:0.4rem;">Academic risk classification level</div>
+        </div>
+    </div>
+
+    <!-- ── Feedback ── -->
+    <div class="card">
+        <h2 class="card-title">💡 Initial Performance Insights</h2>
+        <div class="feedback-list">
+            {% for item in feedback %}
+            <div class="feedback-item">{{ item }}</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ── Academic Plan ── -->
+    <div class="card">
+        <h2 class="card-title">🎓 Personalized Academic Improvement Plan</h2>
+        <p style="color:#64748b;margin-bottom:1.5rem;font-size:0.92rem;">
+            Based on your performance profile, the system generated the following tailored success roadmap:
+        </p>
+        <div class="plan-grid">
+            {% for section, recs in academic_plan.items() %}
+            <div class="plan-item">
+                <h4>{{ section }}</h4>
+                <ul>
+                    {% for r in recs %}
+                    <li>{{ r }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ── Strategic Intervention ── -->
+    {% if intervention_plan %}
+    <div class="intervention-card">
+        <h2 class="card-title" style="color:#dc2626;border-bottom-color:#fecaca;">🚨 Strategic Academic Intervention
+        </h2>
+        <p style="font-weight:700;color:#991b1b;margin-bottom:1.5rem;font-size:0.92rem;">
+            Immediate targeted actions are required to secure your academic standing.
+        </p>
+        <div class="intervention-grid">
+            {% for item in intervention_plan %}
+            <div class="intervention-item">
+                <div class="int-priority {{ item.priority }}">{{ item.priority }}</div>
+                <h4 style="margin:0.5rem 0;font-size:1rem;color:#1e293b;">{{ item.action }}</h4>
+                <p style="font-size:0.85rem;color:#64748b;line-height:1.5;margin:0;">{{ item.detail }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ── Input Summary ── -->
+    <div class="card">
+        <h2 class="card-title">📋 Input Parameters Summary</h2>
+        <div class="input-summary-grid">
+            {% for key, val in pred.inputs.items() %}
+            <div class="input-summary-item">
+                <div class="isi-label">{{ key.replace('_', ' ').title() }}</div>
+                <div class="isi-val">{{ val }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="action-row">
+            <a href="{{ url_for('index') }}" class="btn btn-primary" id="new-prediction-btn">📝 New Prediction</a>
+            {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary" id="dashboard-btn">📊 View Dashboard</a>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const passProb = {{ pred.pass_prob }};
+        const confidence = {{ pred.confidence }};
+
+        // ── SVG Gauge animation ──────────────────────────────
+        const arcLen = Math.PI * 80;   // r=80, semicircle → π*r
+        const fill = document.getElementById('gaugeFill');
+        const text = document.getElementById('gaugeText');
+
+        setTimeout(() => {
+            // stroke-dashoffset from arcLen → arcLen*(1 - passProb/100)
+            const offset = arcLen * (1 - passProb / 100);
+            if (fill) fill.style.strokeDashoffset = offset;
+
+            // Animate number
+            let cur = 0;
+            const step = passProb / 80;
+            const iv = setInterval(() => {
+                cur = Math.min(cur + step, passProb);
+                if (text) text.textContent = cur.toFixed(1) + '%';
+                if (cur >= passProb) clearInterval(iv);
+            }, 18);
+        }, 400);
+
+        // ── Confidence bar ───────────────────────────────────
+        setTimeout(() => {
+            const bar = document.getElementById('confBar');
+            if (bar) bar.style.width = confidence + '%';
+        }, 500);
+    });
+</script>
+{% endblock %}
